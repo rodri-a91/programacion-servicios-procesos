@@ -10,14 +10,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import ceu.dam.psp.padel.dto.request.JugadorRequestDto;
+import ceu.dam.psp.padel.dto.request.PartidoRequestDto;
 import ceu.dam.psp.padel.dto.response.JugadorResponseDto;
 import ceu.dam.psp.padel.dto.response.PartidoResponseDto;
 import ceu.dam.psp.padel.exceptions.PadelInvalidDataException;
 import ceu.dam.psp.padel.exceptions.PadelNotFoundException;
 import ceu.dam.psp.padel.model.Jugador;
 import ceu.dam.psp.padel.model.Partido;
+import ceu.dam.psp.padel.service.JugadorFiltro;
 import ceu.dam.psp.padel.service.PadelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +70,7 @@ public class PadelController {
 	}
 
 	@PostMapping("/jugadores/{idOrganizador}/partidos")
-	public String crearPartido(@RequestBody @Valid PartidoResponseDto partido, @PathVariable Long idOrganizador)
+	public String crearPartido(@RequestBody @Valid PartidoRequestDto partido, @PathVariable Long idOrganizador)
 			throws PadelNotFoundException {
 		service.consultarJugador(idOrganizador);
 
@@ -92,10 +95,26 @@ public class PadelController {
 				throw new PadelInvalidDataException("Este jugador ya está apuntado al partido");
 			}
 		}
-		
-		
 
-		return null;
+		if (partido.getIndividuales() && partido.getJugadores().size() == 2)
+			throw new PadelInvalidDataException("El partido ya está completo");
+		if (!partido.getIndividuales() && partido.getJugadores().size() == 4)
+			throw new PadelInvalidDataException("El partido ya está completo");
+
+		partido.getJugadores().add(jugador);
+		service.actualizarJugadoresPartido(codPartido, partido.getJugadores());
+
+		return partido.getJugadores().stream().map(p -> mapper.map(jugador, JugadorResponseDto.class)).toList();
+	}
+
+	@GetMapping("/jugadores/buscar")
+	public List<JugadorResponseDto> buscarJugadores(@RequestParam String nivel, @RequestParam Integer edadMin,
+			@RequestParam Integer edadMax) {
+		JugadorFiltro filtro = new JugadorFiltro(nivel, edadMin, edadMax);
+		List<Jugador> jugadores = service.buscarJugadores(filtro);
+
+		return jugadores.stream().map(j -> mapper.map(j, JugadorResponseDto.class)).toList();
+
 	}
 
 }
