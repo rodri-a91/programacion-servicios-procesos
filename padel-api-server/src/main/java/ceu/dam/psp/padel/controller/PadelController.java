@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import ceu.dam.psp.padel.dto.request.JugadorRequestDto;
 import ceu.dam.psp.padel.dto.request.PartidoRequestDto;
@@ -25,7 +25,7 @@ import ceu.dam.psp.padel.service.PadelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
 public class PadelController {
@@ -49,7 +49,7 @@ public class PadelController {
 	}
 
 	@GetMapping("/jugadores/{idJugador}")
-	public JugadorResponseDto consultarJugador(Long idJugador) throws PadelNotFoundException {
+	public JugadorResponseDto consultarJugador(@PathVariable Long idJugador) throws PadelNotFoundException {
 		Jugador jugadorConsul = service.consultarJugador(idJugador);
 
 		return mapper.map(jugadorConsul, JugadorResponseDto.class);
@@ -58,13 +58,14 @@ public class PadelController {
 	@PostMapping("/jugadores")
 	public JugadorResponseDto crearJugador(@Valid @RequestBody JugadorRequestDto jugador)
 			throws PadelInvalidDataException {
-		jugador.setNivel(jugador.getNivel().toUpperCase());
-		if (!jugador.getNivel().equals("PRINCIPIANTE") || !jugador.getNivel().equals("INTERMEDIO")
-				|| !jugador.getNivel().equals("AVANZADO")) {
+		String nivelUpper = jugador.getNivel().toUpperCase();
+		if (!jugador.getNivel().equals("PRINCIPIANTE") && !jugador.getNivel().equals("INTERMEDIO")
+				&& !jugador.getNivel().equals("AVANZADO")) {
 			throw new PadelInvalidDataException("Los datos de nivel son invalidos");
 		}
 
 		Jugador jug = mapper.map(jugador, Jugador.class);
+		jug.setNivel(nivelUpper);
 		jug = service.crearJugador(jug);
 		return mapper.map(jug, JugadorResponseDto.class);
 	}
@@ -108,8 +109,8 @@ public class PadelController {
 	}
 
 	@GetMapping("/jugadores/buscar")
-	public List<JugadorResponseDto> buscarJugadores(@RequestParam String nivel, @RequestParam Integer edadMin,
-			@RequestParam Integer edadMax) {
+	public List<JugadorResponseDto> buscarJugadores(@RequestParam(required = false) String nivel,
+			@RequestParam(required = false) Integer edadMin, @RequestParam(required = false) Integer edadMax) {
 		JugadorFiltro filtro = new JugadorFiltro(nivel, edadMin, edadMax);
 		List<Jugador> jugadores = service.buscarJugadores(filtro);
 

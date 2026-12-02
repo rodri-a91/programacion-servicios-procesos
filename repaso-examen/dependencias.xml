@@ -1,0 +1,82 @@
+<dependencies>
+
+    <!-- ===================== SERVIDOR (API REST con Spring Boot) ===================== -->
+
+    <!-- Spring Web: permite crear controladores REST (@RestController, @GetMapping...).
+         También incluye RestTemplate para hacer clientes. Se excluye el logging por defecto. -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+        <version>3.1.4</version>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
+            </exclusion>
+        </exclusions>
+    </dependency>
+
+    <!-- Validation: permite validar los datos de entrada con @Valid, @NotNull,
+         @Size, @Email, @Min, @Past, etc. -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+        <version>3.4.1</version>
+    </dependency>
+
+    <!-- ModelMapper: convierte DTOs en entities y al revés, copiando los atributos
+         que se llaman igual -->
+    <dependency>
+        <groupId>org.modelmapper</groupId>
+        <artifactId>modelmapper</artifactId>
+        <version>3.1.1</version> <!-- usa la última versión disponible -->
+    </dependency>
+
+    <!-- springdoc OpenAPI: genera la documentación del API de forma automática
+         (/v3/api-docs) y la interfaz Swagger (/swagger-ui/index.html).
+         Incluye las anotaciones @Operation, @Schema, @SecurityScheme... -->
+    <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>2.8.3</version>
+    </dependency>
+
+    <!-- Spring Security: añade seguridad al API (filtros, SecurityFilterChain).
+         Los apuntes la usan para la autenticación por API-KEY -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+
+    <!-- ===================== CLIENTE (consumir un API REST) ===================== -->
+
+    <!-- Jackson: convierte JSON en objetos Java y al revés
+         (ObjectMapper.readValue / writeValueAsString).
+         Con HttpClient hay que añadirla; en un proyecto Spring ya viene incluida -->
+    <dependency>
+        <groupId>tools.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>3.2.3</version>
+        <scope>compile</scope>
+    </dependency>
+
+    <!-- Apache HttpClient 5: motor HTTP que usa RestTemplate por debajo.
+         Permite configurar el timeout del cliente -->
+    <dependency>
+        <groupId>org.apache.httpcomponents.client5</groupId>
+        <artifactId>httpclient5</artifactId>
+        <version>5.2.1</version>
+    </dependency>
+
+    <!-- ===================== EXTRA (no viene en los apuntes) ===================== -->
+
+    <!-- Lombok: genera getters, setters y constructores con @Data,
+         @AllArgsConstructor y @NoArgsConstructor. La clase Persona de los apuntes
+         la usa, pero los apuntes no incluyen la dependencia -->
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+        <optional>true</optional>
+    </dependency>
+
+</dependencies>

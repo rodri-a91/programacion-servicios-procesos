@@ -13,12 +13,11 @@ import lombok.Data;
 public class PartidoResponseDto {
 
 	private String codigo;
-	@FutureOrPresent
+
 	private LocalDate fecha;
-	@Min(8)
-	@Max(22)
+
 	private Integer hora;
-	@NotNull
+
 	private Boolean individuales; // si es false, la partida sera de dobles
 
 	private Jugador organizador;
